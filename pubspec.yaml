@@ -1,0 +1,35 @@
+name: tanque_cheio
+description: Aplicativo para encontrar os melhores preços de combustíveis e caronas.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI & Ícones
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^3.8.0
+  firebase_auth: ^5.3.3
+  cloud_firestore: ^5.5.0
+  google_sign_in: ^6.2.2
+
+  # Geolocalização & Mapas
+  geolocator: ^13.0.2
+  google_maps_flutter: ^2.10.0
+
+  # Gerenciamento de Estado & Rotas
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

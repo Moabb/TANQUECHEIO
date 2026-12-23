@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "299878672786",
+    "project_id": "tanque-cheio-308b3",
+    "storage_bucket": "tanque-cheio-308b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:299878672786:android:42f0baa4ff99280c57b94b",
+        "android_client_info": {
+          "package_name": "com.tanquecheio.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "299878672786-ha1ahlr4d2a2hts4au75sljjh3fpkut7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtasSpyDU4pCmtApLgWSivSyY2VBZvzvo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "299878672786-ha1ahlr4d2a2hts4au75sljjh3fpkut7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
