@@ -33,7 +33,7 @@ class AuthService {
     return _auth.signInWithCredential(credential);
   }
 
-  Future<DocumentSnapshot>> getUserProfile(String uid) {
+  Future<DocumentSnapshot<Map<String, dynamic>>> getUserProfile(String uid) {
     return _db.collection('users').doc(uid).get();
   }
 

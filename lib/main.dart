@@ -60,7 +60,7 @@ class _RootGateState extends State<_RootGate> {
           return _roleHome(_overrideRole!, user);
         }
 
-        return FutureBuilder<DocumentSnapshot>>(
+        return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           future: _authService.getUserProfile(user.uid),
           builder: (context, profileSnap) {
             if (profileSnap.connectionState == ConnectionState.waiting) {
