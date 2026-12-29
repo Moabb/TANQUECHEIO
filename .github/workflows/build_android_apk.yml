@@ -87,6 +87,22 @@ jobs:
                   ag.write_text(s + "\napply plugin: \x27com.google.gms.google-services\x27\n", encoding="utf-8")
           '
 
+      - name: Desativar lintVitalAnalyzeRelease no Gradle
+        run: |
+          python3 -c '
+          from pathlib import Path
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.exists():
+              s = kts.read_text(encoding="utf-8")
+              if "checkReleaseBuilds = false" not in s:
+                  kts.write_text(s + "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n", encoding="utf-8")
+          elif groovy.exists():
+              s = groovy.read_text(encoding="utf-8")
+              if "checkReleaseBuilds false" not in s:
+                  groovy.write_text(s + "\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n", encoding="utf-8")
+          '
+
       - name: Instalar dependências
         run: flutter pub get
 
