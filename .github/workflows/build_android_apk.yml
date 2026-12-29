@@ -112,6 +112,16 @@ jobs:
       - name: Compilar APK (Release)
         run: flutter build apk --release
 
+      - name: Mostrar SHA-1 e SHA-256 do APK
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          KEYTOOL=$(find "$JAVA_HOME" "$ANDROID_HOME" /usr -name keytool 2>/dev/null | head -n 1)
+          if [ -n "$KEYTOOL" ]; then
+            "$KEYTOOL" -printcert -jarfile "$APK" | grep -E "SHA1:|SHA256:" || true
+          else
+            unzip -p "$APK" "META-INF/*.RSA" "META-INF/*.DSA" 2>/dev/null | openssl pkcs7 -inform DER -print_certs -noout -fingerprint -sha1 -sha256 2>/dev/null || true
+          fi
+
       - name: Publicar APK para download
         uses: actions/upload-artifact@v4
         with:
