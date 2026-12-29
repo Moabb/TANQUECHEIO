@@ -109,6 +109,83 @@ jobs:
       - name: Verificar código
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
 
+      - name: Configurar assinatura Release (Keystore)
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_B64" ]; then
+            mkdir -p android/app
+            echo "$RELEASE_KEYSTORE_B64" | base64 -d > android/app/release-key.jks
+            cat <<'PROPS' > android/key.properties
+storePassword=${RELEASE_STORE_PASSWORD}
+keyPassword=${RELEASE_KEY_PASSWORD}
+keyAlias=${RELEASE_KEY_ALIAS}
+storeFile=app/release-key.jks
+PROPS
+            python3 - <<'PY'
+from pathlib import Path
+kts = Path("android/app/build.gradle.kts")
+groovy = Path("android/app/build.gradle")
+if kts.exists():
+    s = kts.read_text(encoding="utf-8")
+    if "signingConfigs" not in s:
+        block = '''
+android {
+    signingConfigs {
+        create("release") {
+            val propsFile = rootProject.file("key.properties")
+            if (propsFile.exists()) {
+                val props = java.util.Properties()
+                props.load(propsFile.inputStream())
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+'''
+        s = s.replace("android {", block, 1) if "android {" in s else s + block
+        kts.write_text(s, encoding="utf-8")
+elif groovy.exists():
+    s = groovy.read_text(encoding="utf-8")
+    if "signingConfigs" not in s:
+        block = '''
+android {
+    signingConfigs {
+        release {
+            def propsFile = rootProject.file("key.properties")
+            if (propsFile.exists()) {
+                def props = new Properties()
+                props.load(new FileInputStream(propsFile))
+                storeFile file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+}
+'''
+        s = s.replace("android {", block, 1) if "android {" in s else s + block
+        groovy.write_text(s, encoding="utf-8")
+PY
+          fi
+
       - name: Compilar APK (Release)
         run: flutter build apk --release
 
