@@ -25,6 +25,32 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Garantir estrutura nativa Android (v2)
+        run: |
+          if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
+            cp android/app/google-services.json /tmp/google-services.json
+            rm -rf android
+            flutter create --platforms=android --org com.tanquecheio --project-name tanque_cheio .
+            mkdir -p android/app
+            cp /tmp/google-services.json android/app/google-services.json
+          fi
+
+      - name: Configurar Google Services no Gradle
+        run: |
+          if [ -f "android/settings.gradle.kts" ]; then
+            grep -q "com.google.gms.google-services" android/settings.gradle.kts || \
+              sed -i 's/id("dev.flutter.flutter-plugin-loader") version "1.0.0"/id("dev.flutter.flutter-plugin-loader") version "1.0.0"\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle.kts
+            if [ -f "android/app/build.gradle.kts" ] && ! grep -q "com.google.gms.google-services" android/app/build.gradle.kts; then
+              sed -i 's/id("dev.flutter.flutter-gradle-plugin")/id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
+            fi
+          elif [ -f "android/settings.gradle" ]; then
+            grep -q "com.google.gms:google-services" android/build.gradle || \
+              sed -i "s/dependencies {/dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'/" android/build.gradle
+            if [ -f "android/app/build.gradle" ] && ! grep -q "com.google.gms.google-services" android/app/build.gradle; then
+              echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
+            fi
+          fi
+
       - name: Instalar dependências
         run: flutter pub get
 
