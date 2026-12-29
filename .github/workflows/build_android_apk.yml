@@ -118,72 +118,24 @@ jobs:
         run: |
           if [ -n "$RELEASE_KEYSTORE_B64" ]; then
             mkdir -p android/app
-            echo "$RELEASE_KEYSTORE_B64" | base64 -d > android/app/release-key.jks
-            cat <<'PROPS' > android/key.properties
-storePassword=${RELEASE_STORE_PASSWORD}
-keyPassword=${RELEASE_KEY_PASSWORD}
-keyAlias=${RELEASE_KEY_ALIAS}
-storeFile=app/release-key.jks
-PROPS
-            python3 - <<'PY'
-from pathlib import Path
-kts = Path("android/app/build.gradle.kts")
-groovy = Path("android/app/build.gradle")
-if kts.exists():
-    s = kts.read_text(encoding="utf-8")
-    if "signingConfigs" not in s:
-        block = '''
-android {
-    signingConfigs {
-        create("release") {
-            val propsFile = rootProject.file("key.properties")
-            if (propsFile.exists()) {
-                val props = java.util.Properties()
-                props.load(propsFile.inputStream())
-                storeFile = file(props.getProperty("storeFile"))
-                storePassword = props.getProperty("storePassword")
-                keyAlias = props.getProperty("keyAlias")
-                keyPassword = props.getProperty("keyPassword")
-            }
-        }
-    }
-    buildTypes {
-        getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
-        }
-    }
-}
-'''
-        s = s.replace("android {", block, 1) if "android {" in s else s + block
-        kts.write_text(s, encoding="utf-8")
-elif groovy.exists():
-    s = groovy.read_text(encoding="utf-8")
-    if "signingConfigs" not in s:
-        block = '''
-android {
-    signingConfigs {
-        release {
-            def propsFile = rootProject.file("key.properties")
-            if (propsFile.exists()) {
-                def props = new Properties()
-                props.load(new FileInputStream(propsFile))
-                storeFile file(props['storeFile'])
-                storePassword props['storePassword']
-                keyAlias props['keyAlias']
-                keyPassword props['keyPassword']
-            }
-        }
-    }
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-        }
-    }
-}
-'''
-        s = s.replace("android {", block, 1) if "android {" in s else s + block
-        groovy.write_text(s, encoding="utf-8")
-PY
+            printf "%s" "$RELEASE_KEYSTORE_B64" | tr -d "\r\n " | base64 -d > android/app/release-key.jks
+            printf "storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=app/release-key.jks\n" \
+              "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_PASSWORD" "$RELEASE_KEY_ALIAS" > android/key.properties
+            python3 -c '
+            from pathlib import Path
+            kts = Path("android/app/build.gradle.kts")
+            groovy = Path("android/app/build.gradle")
+            if kts.exists():
+                s = kts.read_text(encoding="utf-8")
+                if "signingConfigs" not in s:
+                    block = "\nandroid {\n    signingConfigs {\n        create(\"release\") {\n            val propsFile = rootProject.file(\"key.properties\")\n            if (propsFile.exists()) {\n                val props = java.util.Properties()\n                props.load(propsFile.inputStream())\n                storeFile = file(props.getProperty(\"storeFile\"))\n                storePassword = props.getProperty(\"storePassword\")\n                keyAlias = props.getProperty(\"keyAlias\")\n                keyPassword = props.getProperty(\"keyPassword\")\n            }\n        }\n    }\n    buildTypes {\n        getByName(\"release\") {\n            signingConfig = signingConfigs.getByName(\"release\")\n        }\n    }\n}\n"
+                    kts.write_text((s.replace("android {", block, 1) if "android {" in s else s + block), encoding="utf-8")
+            elif groovy.exists():
+                s = groovy.read_text(encoding="utf-8")
+                if "signingConfigs" not in s:
+                    block = "\nandroid {\n    signingConfigs {\n        release {\n            def propsFile = rootProject.file(\"key.properties\")\n            if (propsFile.exists()) {\n                def props = new Properties()\n                props.load(new FileInputStream(propsFile))\n                storeFile file(props[\x27storeFile\x27])\n                storePassword props[\x27storePassword\x27]\n                keyAlias props[\x27keyAlias\x27]\n                keyPassword props[\x27keyPassword\x27]\n            }\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }\n    }\n}\n"
+                    groovy.write_text((s.replace("android {", block, 1) if "android {" in s else s + block), encoding="utf-8")
+            '
           fi
 
       - name: Compilar APK (Release)
