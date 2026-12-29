@@ -30,10 +30,34 @@ jobs:
           if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
             cp android/app/google-services.json /tmp/google-services.json
             rm -rf android
-            flutter create --platforms=android --org com.tanquecheio --project-name tanque_cheio .
+            flutter create --platforms=android --org com.tanquecheio --project-name app .
             mkdir -p android/app
             cp /tmp/google-services.json android/app/google-services.json
           fi
+
+      - name: Alinhar package name com Firebase (com.tanquecheio.app)
+        run: |
+          python3 - <<'EOF'
+from pathlib import Path
+import re
+
+target_pkg = "com.tanquecheio.app"
+
+for rel in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+    p = Path(rel)
+    if p.exists():
+        s = p.read_text(encoding="utf-8")
+        s = re.sub(r'namespace\s*=\s*"[^"]+"', f'namespace = "{target_pkg}"', s)
+        s = re.sub(r"namespace\s+'[^']+'", f"namespace '{target_pkg}'", s)
+        s = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{target_pkg}"', s)
+        s = re.sub(r"applicationId\s+'[^']+'", f"applicationId '{target_pkg}'", s)
+        p.write_text(s, encoding="utf-8")
+
+for kt in Path("android/app/src/main").rglob("MainActivity.kt"):
+    s = kt.read_text(encoding="utf-8")
+    s = re.sub(r"^package\s+\S+", f"package {target_pkg}", s, count=1, flags=re.MULTILINE)
+    kt.write_text(s, encoding="utf-8")
+EOF
 
       - name: Configurar Google Services no Gradle
         run: |
