@@ -37,74 +37,55 @@ jobs:
 
       - name: Alinhar package name com Firebase (com.tanquecheio.app)
         run: |
-          python3 - <<'PY'
+          python3 -c '
           from pathlib import Path
           import re
-          target_pkg = "com.tanquecheio.app"
+          target = "com.tanquecheio.app"
           for rel in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
               p = Path(rel)
               if p.exists():
                   s = p.read_text(encoding="utf-8")
-                  s = re.sub(r'namespace\s*=\s*"[^"]+"', f'namespace = "{target_pkg}"', s)
-                  s = re.sub(r"namespace\s+'[^']+'", f"namespace '{target_pkg}'", s)
-                  s = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{target_pkg}"', s)
-                  s = re.sub(r"applicationId\s+'[^']+'", f"applicationId '{target_pkg}'", s)
+                  s = re.sub(r"namespace\s*=\s*\"[^\"]+\"", f"namespace = \"{target}\"", s)
+                  s = re.sub(r"namespace\s+\x27[^\x27]+\x27", f"namespace \x27{target}\x27", s)
+                  s = re.sub(r"applicationId\s*=\s*\"[^\"]+\"", f"applicationId = \"{target}\"", s)
+                  s = re.sub(r"applicationId\s+\x27[^\x27]+\x27", f"applicationId \x27{target}\x27", s)
                   p.write_text(s, encoding="utf-8")
           for kt in Path("android/app/src/main").rglob("MainActivity.kt"):
               s = kt.read_text(encoding="utf-8")
-              s = re.sub(r"^package\s+\S+", f"package {target_pkg}", s, count=1, flags=re.MULTILINE)
+              s = re.sub(r"^package\s+\S+", f"package {target}", s, count=1, flags=re.MULTILINE)
               kt.write_text(s, encoding="utf-8")
-          PY
+          '
 
       - name: Configurar Google Services no Gradle
         run: |
-          if [ -f "android/settings.gradle.kts" ]; then
-            if ! grep -q "com.google.gms.google-services" android/settings.gradle.kts; then
-              python3 - <<'PY'
-              from pathlib import Path
-              p = Path("android/settings.gradle.kts")
-              s = p.read_text(encoding="utf-8")
-              s = s.replace(
-                  'id("dev.flutter.flutter-plugin-loader") version "1.0.0"',
-                  'id("dev.flutter.flutter-plugin-loader") version "1.0.0"\n    id("com.google.gms.google-services") version "4.4.2" apply false',
-                  1,
-              )
-              p.write_text(s, encoding="utf-8")
-              PY
-            fi
-            app_gradle="android/app/build.gradle.kts"
-            if [ -f "$app_gradle" ] && ! grep -q "com.google.gms.google-services" "$app_gradle"; then
-              python3 - <<'PY'
-              from pathlib import Path
-              p = Path("android/app/build.gradle.kts")
-              s = p.read_text(encoding="utf-8")
-              s = s.replace(
-                  'id("dev.flutter.flutter-gradle-plugin")',
-                  'id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")',
-                  1,
-              )
-              p.write_text(s, encoding="utf-8")
-              PY
-            fi
-          elif [ -f "android/settings.gradle" ]; then
-            if ! grep -q "com.google.gms.google-services" android/build.gradle; then
-              python3 - <<'PY'
-              from pathlib import Path
-              p = Path("android/build.gradle")
-              s = p.read_text(encoding="utf-8")
-              s = s.replace(
-                  "dependencies {",
-                  "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'",
-                  1,
-              )
-              p.write_text(s, encoding="utf-8")
-              PY
-            fi
-            app_gradle="android/app/build.gradle"
-            if [ -f "$app_gradle" ] && ! grep -q "com.google.gms.google-services" "$app_gradle"; then
-              printf "\napply plugin: 'com.google.gms.google-services'\n" >> "$app_gradle"
-            fi
-          fi
+          python3 -c '
+          from pathlib import Path
+          sg_kts = Path("android/settings.gradle.kts")
+          if sg_kts.exists():
+              s = sg_kts.read_text(encoding="utf-8")
+              old = "id(\"dev.flutter.flutter-plugin-loader\") version \"1.0.0\""
+              new = old + "\n    id(\"com.google.gms.google-services\") version \"4.4.2\" apply false"
+              if "com.google.gms.google-services" not in s and old in s:
+                  sg_kts.write_text(s.replace(old, new, 1), encoding="utf-8")
+          ag_kts = Path("android/app/build.gradle.kts")
+          if ag_kts.exists():
+              s = ag_kts.read_text(encoding="utf-8")
+              old = "id(\"dev.flutter.flutter-gradle-plugin\")"
+              new = old + "\n    id(\"com.google.gms.google-services\")"
+              if "com.google.gms.google-services" not in s and old in s:
+                  ag_kts.write_text(s.replace(old, new, 1), encoding="utf-8")
+          sg = Path("android/settings.gradle")
+          bg = Path("android/build.gradle")
+          if sg.exists() and bg.exists():
+              s = bg.read_text(encoding="utf-8")
+              if "com.google.gms:google-services" not in s and "dependencies {" in s:
+                  bg.write_text(s.replace("dependencies {", "dependencies {\n        classpath \x27com.google.gms:google-services:4.4.2\x27", 1), encoding="utf-8")
+          ag = Path("android/app/build.gradle")
+          if ag.exists():
+              s = ag.read_text(encoding="utf-8")
+              if "com.google.gms.google-services" not in s:
+                  ag.write_text(s + "\napply plugin: \x27com.google.gms.google-services\x27\n", encoding="utf-8")
+          '
 
       - name: Instalar dependências
         run: flutter pub get
