@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "299878672786-71h5jeemkvfus65d8p7688nqrl96f3a0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tanquecheio.app",
+            "certificate_hash": "61d1af6d4a8c1f67c829ca326310f39b4ecc2fd5"
+          }
+        },
+        {
           "client_id": "299878672786-ha1ahlr4d2a2hts4au75sljjh3fpkut7.apps.googleusercontent.com",
           "client_type": 3
         }
