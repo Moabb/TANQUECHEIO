@@ -30,17 +30,17 @@ jobs:
           if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
             cp android/app/google-services.json /tmp/google-services.json
             rm -rf android
-            flutter create --platforms=android --org com.tanquecheio --project-name app .
+            flutter create --platforms=android --org com.meutanquecheio --project-name app .
             mkdir -p android/app
             cp /tmp/google-services.json android/app/google-services.json
           fi
 
-      - name: Alinhar package name com Firebase (com.tanquecheio.app)
+      - name: Alinhar package name com Firebase (com.meutanquecheio.app)
         run: |
           python3 -c '
           from pathlib import Path
           import re
-          target = "com.tanquecheio.app"
+          target = "com.meutanquecheio.app"
           for rel in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
               p = Path(rel)
               if p.exists():
