@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "299878672786",
-    "project_id": "tanque-cheio-308b3",
-    "storage_bucket": "tanque-cheio-308b3.firebasestorage.app"
+    "project_number": "628473939435",
+    "project_id": "meutanquecheio-c0d02",
+    "storage_bucket": "meutanquecheio-c0d02.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:299878672786:android:42f0baa4ff99280c57b94b",
+        "mobilesdk_app_id": "1:628473939435:android:4d6241805a1a0ad64805ae",
         "android_client_info": {
-          "package_name": "com.tanquecheio.app"
+          "package_name": "com.meutanquecheio.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "299878672786-9i5pd6dff5msd0gppnlf11jrqp41o3jk.apps.googleusercontent.com",
+          "client_id": "628473939435-drcsdavipppb6p9fh7uk70emil1nd1ol.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.tanquecheio.app",
+            "package_name": "com.meutanquecheio.app",
             "certificate_hash": "0bfec8dd777dd22bec452b4f6d99dc6ac7eaf2f6"
           }
         },
         {
-          "client_id": "299878672786-ha1ahlr4d2a2hts4au75sljjh3fpkut7.apps.googleusercontent.com",
+          "client_id": "628473939435-kia30b44jg7uti3tp2i38vl6fvf76t63.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDtasSpyDU4pCmtApLgWSivSyY2VBZvzvo"
+          "current_key": "AIzaSyD9jhCsdGdmVC3uMgpNv91egf868dncWoM"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "299878672786-ha1ahlr4d2a2hts4au75sljjh3fpkut7.apps.googleusercontent.com",
+              "client_id": "628473939435-kia30b44jg7uti3tp2i38vl6fvf76t63.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
